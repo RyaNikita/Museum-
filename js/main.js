@@ -18,8 +18,7 @@ let flat=false;const hall=(()=>{try{return new Hall($('#gl'))}catch(e){console.w
 let stale=false;const lock=f=>async(...a)=>{if(busy)return;busy=true;try{await f(...a)}catch(e){console.error(e)}finally{busy=false;if(stale)refresh()}};
 // ---------- painted screens
 function paint(){W=innerWidth;H=innerHeight;for(const n of['enter','lobby']){const h=Math.min(W*1.036*16/9,Math.max(H*.9,500)),a=E[n].querySelector('.art'),w=h*9/16;a.style.width=w+'px';a.style.height=h+'px';a.style.bottom=Math.max(0,(H-h)*.0)+'px';
-a.querySelectorAll('.ban').forEach(b=>b.style.fontSize=w*.084+'px');const t=E[n].querySelector('.ttl');if(n=='enter'){const x=Math.min(W,w*1.12);Object.assign(t.style,{top:0,left:(W-x)/2+'px',width:x+'px',height:H-h+h*.31+'px'});continue}
-const free=H-h+h*.285,fs=Math.min(w*.137,free*.32,76);t.style.top=Math.max(12,free*.24)+'px';t.querySelector('h1').style.fontSize=Math.min(fs,w*.1)+'px';t.querySelector('h1').style.lineHeight=.93;const p=t.querySelector('p');p.style.fontSize=Math.max(17,fs*.42)+'px';p.style.marginTop=fs*.12+'px';
+a.querySelectorAll('.ban').forEach(b=>b.style.fontSize=w*.084+'px');const t=E[n].querySelector('.ttl');const x=Math.min(W,w*1.12);Object.assign(t.style,{top:0,left:(W-x)/2+'px',width:x+'px',height:H-h+h*(n=='enter'?.31:.235)+'px'});
 a.querySelectorAll('.wing').forEach(b=>b.style.fontSize=w*.06+'px');const ad=$('#add');if(n=='lobby')ad.style.fontSize=w*.0415+'px'}}
 const swap=async(a,b,into,at)=>{const A=E[a].querySelector('.art');E[b].hidden=false;E[b].style.zIndex=1;E[a].style.zIndex=2;A.style.transformOrigin=at;
 await Promise.all([anim(A,[{transform:'translateX(-50%) scale(1)'},{transform:`translateX(-50%) scale(${into})`}],900,{easing:'cubic-bezier(.5,0,.8,.6)'}),anim(E[a].querySelector('.ttl'),[{opacity:1},{opacity:0}],300),anim(E[a],[{opacity:1},{opacity:1,offset:.45},{opacity:0}],900,{easing:'linear'})]);E[a].hidden=true;E[a].style.zIndex='';now=b};
