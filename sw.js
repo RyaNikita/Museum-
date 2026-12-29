@@ -1,4 +1,4 @@
-const V = 'museum-c990cd5288', FILES = ['./',
+const V = 'museum-58896e8f44', FILES = ['./',
   'font.css',
   'icon-180.png',
   'icon-192.png',
