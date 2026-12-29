@@ -37,7 +37,8 @@ let off=[];const stop=()=>{off.forEach(f=>f());off=[]};
 const w=p=>{p.catch(e=>{console.error(e);ping('error')});return Promise.resolve()};
 const blob=b=>({b:F.Bytes.fromUint8Array(b.bytes),type:b.type});
 const listen=()=>{stop();
-off.push(F.onSnapshot(F.collection(db,'items'),s=>{S.items=order(s.docs.map(d=>({...d.data(),id:d.id})));if(!(s.empty&&s.metadata.fromCache)||!navigator.onLine)S.status='ready';ping('items')},e=>{if(e.code==='permission-denied'){S.status='denied';ping('auth')}}));
+// includeMetadataChanges: for a museum that is still empty the server's answer changes nothing but fromCache, and without it no event comes
+off.push(F.onSnapshot(F.collection(db,'items'),{includeMetadataChanges:true},s=>{const was=S.status,first=was!='ready';if(first||s.docChanges().length)S.items=order(s.docs.map(d=>({...d.data(),id:d.id})));if(!(s.empty&&s.metadata.fromCache)||!navigator.onLine)S.status='ready';if(was!=S.status||s.docChanges().length)ping('items')},e=>{console.error(e);S.err=e.code||'помилка';S.status=e.code==='permission-denied'?'denied':'broken';ping('auth')}));
 off.push(F.onSnapshot(F.collection(db,'members'),s=>{S.members=s.docs.map(d=>d.id);S.owner=true;ping('members')},()=>{S.owner=false;ping('members')}))};
 api={start(){F.onAuthStateChanged(auth,u=>{S.email=u?.email||'';S.owner=false;if(u){S.status='loading';listen()}else{stop();Object.assign(S,{items:[],members:[],status:'out'})}ping('auth')})},
 async add(it,photo,voice){const{id,...d}=it,b=F.writeBatch(db);if(photo){await keep('p/'+id,photo.bytes,photo.type);b.set(D('photos',id),blob(photo))}if(voice){await keep('v/'+id,voice.bytes,voice.type);b.set(D('voices',id),blob(voice))}b.set(D('items',id),d);return w(b.commit())},
