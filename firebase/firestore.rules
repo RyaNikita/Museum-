@@ -1,0 +1,13 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function email() { return request.auth != null && request.auth.token.email_verified == true ? request.auth.token.email.lower() : ''; }
+    // Замість OWNER_EMAIL впиши свою пошту Google (малими літерами). Лише в консолі Firebase, не в репозиторії!
+    function owner() { return email() == 'OWNER_EMAIL'; }
+    function member() { return owner() || (email() != '' && exists(/databases/$(db)/documents/members/$(email()))); }
+    match /members/{e} { allow read, write: if owner(); }
+    match /items/{i} { allow read, write: if member(); }
+    match /photos/{i} { allow read, write: if member(); }
+    match /voices/{i} { allow read, write: if member(); }
+  }
+}

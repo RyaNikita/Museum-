@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="uk"><head><meta charset="utf-8">
+<title>Музей каляк-маляк</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#f6eedb"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Музей">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="font.css"><link rel="stylesheet" href="style.css"></head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<path id="i-back" d="M14 3L3 13L14.500 23"/><path id="i-plan" d="M3 4.500L10 3 11 11 4 11.500zM15 3L23 4 22.500 11.500 15.500 11zM4 15.500L11 15 10.500 23 3.500 22zM15 15.500L22 15 23 22.500 15.500 23z"/><path id="i-gear" d="M11 3L15 3L16 6.500L19 8L22.500 7L24.500 10.500L22 13L22 14.500L24.500 17L22.500 20L19 19.500L16 21L15 24L11 24L10 21L7 19.500L3.500 20.500L1.500 17L4 14.500L4 13L1.500 10.500L3.500 7L7 8L10 6.500zM13 9.500A4 4 0 1 1 12.900 9.500z"/><path id="i-heart" d="M13 23C6 17 2.500 13.500 2.500 9C2.500 5 5.500 3 8 3C10.500 3 12.200 4.500 13 6.500C13.800 4.500 15.500 3 18 3C20.500 3 23.500 5 23.500 9C23.500 13.500 20 17 13 23z"/><path id="i-pen" d="M3 23L5 16L18 3L23 8L10 21zM15 6L20 11M5 16L10 21"/><path id="i-x" d="M4 4L22 22M22 4L4 22"/></defs></svg>
+
+<section id="hall" class="scr" hidden><div id="gl"></div><div class="fade"></div>
+<header><button data-go="lobby" aria-label="До холу"><svg><use href="#i-back"/></svg></button><h1 id="hallT"></h1><button data-go="plan" aria-label="План музею"><svg><use href="#i-plan"/></svg></button></header>
+<p id="hint">Веди пальцем угору, щоб іти</p></section>
+
+<section id="pic" class="scr" hidden><div class="floor"></div><img class="cat" src="img/k8.webp" alt="">
+<div id="track"></div>
+<div id="acts"><button id="fav" aria-label="Улюблене"><svg><use href="#i-heart"/></svg></button><button id="pen" aria-label="Змінити підпис"><svg><use href="#i-pen"/></svg></button></div>
+<header><button id="picBack" aria-label="Назад"><svg><use href="#i-back"/></svg></button><h2 id="picT"></h2><button data-go="plan" aria-label="План музею"><svg><use href="#i-plan"/></svg></button></header></section>
+
+<section id="plan" class="scr" hidden><div id="planS"><div id="planIn"></div></div>
+<div class="top"><header><button id="planBack" aria-label="Назад"><svg><use href="#i-back"/></svg></button><h1>План музею</h1><button data-set aria-label="Налаштування"><svg><use href="#i-gear"/></svg></button></header><div id="tabs"></div></div></section>
+
+<section id="round" class="scr" hidden><div id="rot"></div><div class="fade"></div><header><button data-go="lobby" aria-label="До холу"><svg><use href="#i-back"/></svg></button><h1>Зал скульптур</h1><button id="scAdd" aria-label="Поставити скульптуру"><svg><path d="M13 4L13 22M4 13L22 13"/></svg></button></header><p id="hint2" class="hint">Веди пальцем убік, щоб обійти зал</p></section>
+
+<section id="niche" class="scr" hidden><div id="nbg"></div><div class="fade"></div><div id="ntrack"></div><img id="peek" src="sc/dino-peek.webp" alt="" hidden><button id="nfav" aria-label="Улюблене"><svg><use href="#i-heart"/></svg></button><button id="npen" aria-label="Змінити підпис"><svg><use href="#i-pen"/></svg></button><header><button id="nBack" aria-label="Назад"><svg><use href="#i-back"/></svg></button><h2 id="nT"></h2><span></span></header></section>
+
+<section id="lobby" class="scr" hidden><div class="art"><img src="img/lobby.jpg" alt="">
+<button class="wing" data-wing="Даня" style="left:15%"><span style="transform:rotate(-.5deg)">Даня</span></button>
+<button class="wing" data-wing="Соня" style="left:61%"><span>Соня</span></button>
+<button class="wing plank" data-wing="Разом" style="left:14.8%"><img src="img/plank.webp" alt=""><b>Спільний зал</b></button>
+<button class="wing plank" id="toSc" style="left:51.7%"><img src="img/plank.webp" alt=""><b>Зал скульптур</b></button>
+<button id="add"><span>Повісити малюнок</span></button></div>
+<div class="ttl c"><h1>Куди підемо?</h1><p>Музей каляк-маляк</p></div><button id="gear" data-set aria-label="Налаштування"><svg><use href="#i-gear"/></svg></button></section>
+
+<section id="enter" class="scr"><div class="art"><img src="img/entrance.jpg" alt="Музей з динозавром на даху">
+<span class="ban" style="left:12.4%;top:60.8%;transform:translate(-50%,-50%) rotate(-89deg)">Даня</span><span class="ban" style="left:88.500%;top:59.600%;transform:translate(-50%,-50%) rotate(-91.700deg)">Соня</span></div>
+<div class="ttl"><h1>Музей<br>каляк-маляк</h1><p>Дані і Соні</p></div><button id="go" aria-label="Увійти до музею"></button></section>
+
+<div id="zoom" hidden><img alt=""><button aria-label="Закрити"><svg><use href="#i-x"/></svg></button></div>
+<section id="crop" class="scr" hidden><header><button id="cropBack" aria-label="Назад"><svg><use href="#i-back"/></svg></button><h2 id="cropT"></h2><span></span></header>
+<div id="stage"><canvas id="cropC"></canvas><svg id="cropS"></svg><canvas id="loupe" width="264" height="264" hidden></canvas></div>
+<div class="seg" id="cutM" hidden><button data-m="add">Домалювати</button><button data-m="rub">Стерти</button></div><p id="cropN" role="status"></p><div class="row"><button id="rotL" aria-label="Повернути ліворуч"><svg width="30" height="30"><path d="M7 8A11 11 0 1 1 4 17M7 2L7 9L14 9"/></svg></button><div id="cropTh"></div><button id="rotR" aria-label="Повернути праворуч"><svg width="30" height="30"><path d="M23 8A11 11 0 1 0 26 17M23 2L23 9L16 9"/></svg></button></div><button id="cropGo" class="go">Далі</button></section>
+
+<section id="cap" class="scr" hidden><header><button id="capBack" aria-label="Назад"><svg><use href="#i-back"/></svg></button><h1 id="capT">Підпис</h1><span id="capN"></span></header>
+<div id="capS"><div id="capIn"><div id="capF"></div><div id="capFs"></div>
+<div class="seg" id="capA"><button data-who="Даня">Даня</button><button data-who="Соня" style="color:#c4503c">Соня</button><button data-who="Разом">Разом</button></div>
+<label class="card">Назва<input id="fT" maxlength="80" autocomplete="off" enterkeyhint="done"></label>
+<label class="card q">Що сказав автор<input id="fQ" maxlength="300" autocomplete="off" enterkeyhint="done"></label>
+<div class="two"><label class="card">Дата<input id="fD" type="date"></label><div class="card voice" id="capV"></div></div>
+<p class="m" id="capNote">Обовʼязково лише чий малюнок. Решту потім</p><button class="link" id="capSame"></button><button class="link red" id="capDel"></button></div></div>
+<button id="capGo" class="go">Повісити на стіну</button></section>
+
+<div id="sheet" hidden><div class="shade"></div><div class="body"><img class="scat" src="img/k8.webp" alt=""><div class="in"></div><button class="link" id="sheetX">Не зараз</button></div></div>
+<input type="file" id="inCam" accept="image/*" capture="environment" hidden><input type="file" id="inGal" accept="image/*" multiple hidden><input type="file" id="inZip" accept=".zip,application/zip" hidden>
+<div id="turn"><img src="img/k8.webp" alt="">Поверни телефон вертикально</div>
+<div id="toast" role="status"></div>
+<script type="module" src="js/main.js"></script></body></html>

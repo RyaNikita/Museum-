@@ -1,0 +1,25 @@
+// Backup = an ordinary ZIP (no compression): photos in folders by author, voices, and museum.json with captions.
+// Parts are kept as Blobs, so even a big museum does not have to fit in memory.
+import store,{S,photoOf,voiceOf}from'./store.js';
+import{CHILDREN}from'./data.js';
+const TB=(()=>{const t=new Uint32Array(256);for(let i=0;i<256;i++){let c=i;for(let k=0;k<8;k++)c=c&1?0xedb88320^c>>>1:c>>>1;t[i]=c>>>0}return t})();
+const crc=b=>{let c=~0;for(let i=0;i<b.length;i++)c=TB[(c^b[i])&255]^c>>>8;return~c>>>0},enc=new TextEncoder;
+class Zip{constructor(){this.parts=[];this.dir=[];this.at=0}
+add(name,bytes,type=''){const n=enc.encode(name),h=new DataView(new ArrayBuffer(30)),d=new Date,dt=(d.getFullYear()-1980)<<9|(d.getMonth()+1)<<5|d.getDate(),c=crc(bytes);[[0,0x04034b50,4],[4,20,2],[6,0x800,2],[8,0,2],[10,0,2],[12,dt,2],[14,c,4],[18,bytes.length,4],[22,bytes.length,4],[26,n.length,2],[28,0,2]].forEach(([o,v,s])=>s==4?h.setUint32(o,v,true):h.setUint16(o,v,true));
+const e=new DataView(new ArrayBuffer(46));[[0,0x02014b50,4],[4,20,2],[6,20,2],[8,0x800,2],[14,dt,2],[16,c,4],[20,bytes.length,4],[24,bytes.length,4],[28,n.length,2],[42,this.at,4]].forEach(([o,v,s])=>s==4?e.setUint32(o,v,true):e.setUint16(o,v,true));
+this.parts.push(new Blob([h,n,bytes]));this.dir.push(e,n);this.at+=30+n.length+bytes.length}
+file(name){const d=new Blob(this.dir),e=new DataView(new ArrayBuffer(22)),n=this.dir.length/2;e.setUint32(0,0x06054b50,true);e.setUint16(8,n,true);e.setUint16(10,n,true);e.setUint32(12,d.size,true);e.setUint32(16,this.at,true);return new File([...this.parts,d,e],name,{type:'application/zip'})}}
+const safe=s=>s.replace(/[\\/:*?"<>|\u0000-\u001f]/g,' ').replace(/\s+/g,' ').trim().slice(0,60);
+export async function makeBackup(step){const z=new Zip,out=[],own=S.items.filter(i=>!i.art),miss=[];let n=0;
+for(const{year,...it}of own){step?.(++n,own.length);let p=null,v=null;try{p=await photoOf(it);if(it.v)v=await voiceOf(it)}catch{}if(!p||it.v&&!v){miss.push(it.id);if(!p)continue}
+const base=`${it.kind=='s'?'Скульптури':it.child}/${it.date} ${safe(it.t||'')||'без назви'} ${it.id}`,o={...it,photo:base+(it.kind=='s'?' (фото і контур)':'')+(p.type=='image/png'?'.png':p.type=='image/webp'?'.webp':'.jpg'),ptype:p.type};z.add(o.photo,new Uint8Array(await p.arrayBuffer()));if(v){o.voice=base+(/webm/.test(v.type)?'.webm':'.m4a');o.vtype=v.type;z.add(o.voice,new Uint8Array(await v.arrayBuffer()))}else o.v=0;out.push(o)}
+const d=new Date,day=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;z.add('museum.json',enc.encode(JSON.stringify({app:'museum',v:1,date:day,items:out})));return{file:z.file(`muzei-${day}.zip`),count:out.length,miss:miss.length}}
+// ---- reading back
+export async function readBackup(f){const tail=new DataView(await f.slice(Math.max(0,f.size-22)).arrayBuffer());if(tail.getUint32(0,true)!==0x06054b50)throw Error('not a backup');const n=tail.getUint16(10,true),size=tail.getUint32(12,true),at=tail.getUint32(16,true),b=await f.slice(at,at+size).arrayBuffer(),v=new DataView(b),map=new Map;let o=0;
+for(let i=0;i<n;i++){const l=v.getUint16(o+28,true),x=v.getUint16(o+30,true),c=v.getUint16(o+32,true),name=new TextDecoder().decode(new Uint8Array(b,o+46,l));map.set(name,{at:v.getUint32(o+42,true),size:v.getUint32(o+24,true),n:l});o+=46+l+x+c}
+const read=async name=>{const e=map.get(name);if(!e||e.size>2e7)return null;return new Uint8Array(await f.slice(e.at+30+e.n,e.at+30+e.n+e.size).arrayBuffer())};const j=JSON.parse(new TextDecoder().decode(await read('museum.json')));if(j.app!=='museum'||!Array.isArray(j.items))throw Error('not a backup');const items=j.items.map(clean).filter(Boolean);return{date:/^\d{4}-\d\d-\d\d$/.test(j.date)?j.date:'',items,read,same:items.filter(i=>S.items.some(q=>q.id===i.it.id)).length}}
+const tx=(v,n)=>typeof v==='string'?v.slice(0,n):'',num=(v,a,b,d)=>Number.isFinite(v)&&v>=a&&v<=b?v:d;
+function clean(r){// only what we know goes in
+if(!r||!/^[\w-]{1,40}$/.test(r.id)||!CHILDREN.includes(r.child)||!/^\d{4}-\d\d-\d\d$/.test(r.date)||typeof r.photo!=='string')return null;const it={id:r.id,child:r.child,date:r.date,t:tx(r.t,80),q:tx(r.q,300),f:num(r.f,0,7,0)|0,w:num(r.w,1,9999,1),h:num(r.h,1,9999,1),b:num(r.b,0,9e6,0),at:num(r.at,0,9e15,0),v:num(r.v,0,600,0),vb:num(r.vb,0,9e6,0)};
+if(/^data:image\/(jpeg|png|webp);base64,[\w+/=]+$/.test(r.th)&&r.th.length<2e5)it.th=r.th;if(r.fav)it.fav=true;if(r.kind==='s'){it.kind='s';it.p=num(r.p,0,2,0)|0}return{it,photo:r.photo,voice:it.v?tx(r.voice,300):'',ptype:['image/png','image/webp'].includes(r.ptype)?r.ptype:'image/jpeg',vtype:/^audio\/[\w.+-]+(;.*)?$/.test(r.vtype)?r.vtype.slice(0,60):'audio/mp4'}}
+export async function restoreBackup(b,step){let n=0,bad=0;for(const r of b.items){step?.(n+bad+1,b.items.length);const p=await b.read(r.photo),v=r.voice?await b.read(r.voice):null;if(!p||p.length>95e4){bad++;continue}if(!v)r.it.v=r.it.vb=0;await store.add(r.it,{bytes:p,type:r.ptype},v&&{bytes:v,type:r.vtype});n++}return{n,bad}}
